@@ -46,7 +46,6 @@ $psi.Arguments = '-NoProfile -NonInteractive -STA -ExecutionPolicy Bypass -File 
 $psi.UseShellExecute = $false
 $psi.RedirectStandardInput = $true
 $psi.RedirectStandardOutput = $true
-$psi.RedirectStandardOutputEncoding = [System.Text.Encoding]::UTF8
 $psi.CreateNoWindow = $true
 
 $p = [System.Diagnostics.Process]::Start($psi)
@@ -55,8 +54,11 @@ $p.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
 $p.StandardInput.BaseStream.Flush()
 $p.StandardInput.Close()
 
-$out = $p.StandardOutput.ReadToEnd()
+# hook 输出是 UTF-8；PowerShell 5.1 的 ProcessStartInfo 没有
+# RedirectStandardOutputEncoding，所以从 BaseStream 按 UTF-8 读取
 $p.WaitForExit()
+$reader = [System.IO.StreamReader]::new($p.StandardOutput.BaseStream, [System.Text.Encoding]::UTF8)
+$out = $reader.ReadToEnd()
 
 Write-Host ""
 Write-Host "--- hook 输出 (stdout) ---"
