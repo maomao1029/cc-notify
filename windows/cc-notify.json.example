@@ -1,0 +1,9 @@
+{
+    "dialog_timeout_seconds": 300,
+    "notification_timeout_seconds": 20,
+    "sound": true,
+    "notify_idle": true,
+    "notify_permission_fallback": true,
+    "ignored_tools": [],
+    "debug_log": false
+}
